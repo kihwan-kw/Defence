@@ -68,8 +68,23 @@ function drawCard(b) {
 }
 function hexAlpha(hex, a) { const c = hexToRgb(hex); return rgbStr(c, a); }
 
+function drawPerk(b) {
+  const p = b.p, t = Date.now() / 1000;
+  glassPanel(b.x, b.y, b.w, b.h, 14, hexAlpha(p.color, 0.5 + 0.3 * Math.sin(t * 3)));
+  const g = ctx.createRadialGradient(b.x + 46, b.y + 38, 4, b.x + 46, b.y + 46, 30);
+  g.addColorStop(0, rgbStr(mixRgb(hexToRgb(p.color), [255, 255, 255], 0.5)));
+  g.addColorStop(1, rgbStr(mixRgb(hexToRgb(p.color), [0, 0, 0], 0.4)));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x + 46, b.y + 46, 28, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'center';
+  btnText(p.icon, b.x + 46, b.y + 57, 'bold 30px sans-serif', '#ffffff');
+  ctx.textAlign = 'left';
+  btnText(p.name + (pk(p.id) ? '  (보유 ' + pk(p.id) + ')' : ''), b.x + 88, b.y + 40, 'bold 20px sans-serif', '#ffffff');
+  btnText(p.desc, b.x + 88, b.y + 68, '15px sans-serif', '#ffe28a');
+}
 function drawButton(b) {
   if (b.arrow) { drawArrow(b); return; }
+  if (b.perk) { drawPerk(b); return; }
   if (b.card) { drawCard(b); return; }
   const t = Date.now() / 1000;
   const base = hexToRgb(b.enabled ? (b.fill || '#3a8a4a') : '#4d525c');

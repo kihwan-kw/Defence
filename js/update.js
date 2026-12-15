@@ -2,7 +2,7 @@
 // 9. 매 프레임 계산
 // =====================================================
 function update() {
-  if (state !== 'play' || result) return;
+  if (state !== 'play' || result || perkChoices) return;
   waveFrame++;
   if (baseFlash > 0) baseFlash--;
 
@@ -20,7 +20,7 @@ function update() {
   // 웨이브 끝 → (마지막이면 클리어) / 쉬는 시간 → 다음 웨이브
   if (spawnedCount >= waveSize && enemies.length === 0) {
     if (wave >= STAGES[stageIdx].waves) { finishStage(true); return; }
-    if (breakTimer < 0) { breakTimer = 180; money += 30; }
+    if (breakTimer < 0) { breakTimer = 180; money += 30; if (wave % 2 === 1) { perkChoices = rollPerks(); SFX.play('wave'); } }
     breakTimer--;
     if (breakTimer === 0) {
       wave++;
@@ -119,7 +119,7 @@ function update() {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     if (e.hp <= 0) {
-      money += e.reward;
+      money += Math.round(e.reward * (1 + 0.2 * pk('gold')));
       killCount++;
       SFX.play('kill'); if (e.type === 'boss') { SFX.play('boom'); SFX.vibe(120); }
       for (let k = 0; k < 8; k++) {

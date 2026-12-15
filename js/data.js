@@ -30,3 +30,17 @@ const MAX_LEVEL = 3;
 // 스테이지가 올라가면 적이 더 촘촘히 나옴 (1~4스테이지는 80 고정)
 function spawnGap() { return stageIdx < 4 ? 80 : Math.max(45, 80 - 2 * (stageIdx - 3)); }
 
+
+// =====================================================
+// 보너스 카드 (웨이브 사이에 3장 중 1장 선택, 그 판에서만 유지)
+// =====================================================
+const PERKS = [
+  { id:'dmg',   name:'화력 강화',   desc:'모든 타워 공격력 +15%',     icon:'⚔', color:'#e8501a' },
+  { id:'rng',   name:'사거리 확장', desc:'모든 타워 사거리 +10%',     icon:'◎', color:'#35c9e8' },
+  { id:'rate',  name:'연사 가속',   desc:'모든 타워 공격 속도 +12%',  icon:'»', color:'#e8c92a' },
+  { id:'splash',name:'폭발 확대',   desc:'범위 공격 반경 +25%',       icon:'✹', color:'#ff9a1f' },
+  { id:'gold',  name:'황금 손',     desc:'적 처치 보상 +20%',         icon:'●', color:'#ffc933' },
+  { id:'disc',  name:'할인 쿠폰',   desc:'건설·강화 비용 -10%',       icon:'%', color:'#55d07a' },
+  { id:'cash',  name:'보급품',      desc:'즉시 돈 +90',               icon:'+', color:'#ffd84a' },
+  { id:'heal',  name:'응급 수리',   desc:'기지 체력 +3 회복',         icon:'♥', color:'#ff5a6a' },
+];

@@ -716,7 +716,7 @@ function drawPlay() {
   // 상단 정보
   drawHud(st);
 
-  if (!result) {
+  if (!result && !perkChoices) {
     if (waveFrame < 0) banner('첫 웨이브까지 ' + Math.ceil(-waveFrame / 60) + '초 - 타워를 설치하세요!');
     else if (breakTimer > 0) banner(wave + 1 === st.waves ? '다음은 마지막 웨이브 - 보스가 나옵니다! (' + Math.ceil(breakTimer / 60) + '초)' : '다음 웨이브까지 ' + Math.ceil(breakTimer / 60) + '초 (+30원)');
     else if (wave === st.waves && spawnedCount < waveSize && waveFrame > 0 && waveFrame < 160) banner('마지막 웨이브! 보스가 나옵니다');
@@ -764,6 +764,14 @@ function drawPlay() {
     btnText('⚠ WARNING ⚠', 200, 330, 'bold ' + Math.round(40 + 4 * k) + 'px sans-serif', k > 0.5 ? '#ff4040' : '#ffd0d0');
     btnText('보스 출현!  ' + (BOSS_NAMES[stageIdx] || ''), 200, 372, 'bold 22px sans-serif', '#ffffff');
     btnText('지도의 깜빡이는 점이 출현 위치', 200, 405, '14px sans-serif', '#ffd0d0');
+    ctx.textAlign = 'left';
+  }
+
+  if (perkChoices && !result) {
+    ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, 400, PANEL_Y);
+    ctx.textAlign = 'center';
+    btnText('웨이브 ' + wave + ' 클리어!', 200, 190, 'bold 18px sans-serif', '#9fd8ff');
+    btnText('보너스 카드를 고르세요', 200, 228, 'bold 26px sans-serif', '#ffd84a');
     ctx.textAlign = 'left';
   }
 

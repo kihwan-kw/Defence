@@ -68,6 +68,15 @@ function getButtons() {
     return btns;
   }
 
+  // ----- 보너스 카드 선택 -----
+  if (perkChoices) {
+    perkChoices.forEach((p, i) => {
+      btns.push({ perk: true, p: p, x: 30, y: 250 + i * 104, w: 340, h: 92, enabled: true,
+                  label: p.name, sub: '', action: () => { pickPerk(p); } });
+    });
+    return btns;
+  }
+
   // ----- 게임 중 -----
   btns.push({ x: 335, y: 713, w: 60, h: 22, label: '나가기', sub: '', font: 12, enabled: true, fill: '#7a2e2e',
               action: () => finishStage(false) });
@@ -87,8 +96,8 @@ function getButtons() {
       const t = TOWER_TYPES[key];
       btns.push({
         x: R.x + 8 + (i % 3) * 84, y: R.y + 8 + Math.floor(i / 3) * 66, w: 80, h: 62,
-        card: true, key: key, icon: t.color, cost: t.cost, label: t.name, sub: '', font: 15, fill: t.color,
-        enabled: money >= t.cost,
+        card: true, key: key, icon: t.color, cost: buildCost(key), label: t.name, sub: '', font: 15, fill: t.color,
+        enabled: money >= buildCost(key),
         action: () => { buildTower(idx, key); }
       });
     });
@@ -132,7 +141,7 @@ canvas.addEventListener('pointerdown', (ev) => {
       return;
     }
   }
-  if (state !== 'play' || result || y >= PANEL_Y) return;
+  if (state !== 'play' || result || perkChoices || y >= PANEL_Y) return;
   if (miniRect && x >= miniRect.x - 6 && x <= miniRect.x + miniRect.w + 6 && y >= miniRect.y - 6 && y <= miniRect.y + miniRect.h + 6) {
     drag = { mini: true };
     miniJump(x, y);

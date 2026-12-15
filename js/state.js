@@ -17,6 +17,22 @@ let wave = 1, waveQueue = [], waveSize = 0, spawnedCount = 0, waveFrame = 0, bre
 let bossWarn = 0, bossWarned = false;   // 보스 출현 경고 (남은 프레임 / 이미 경고했는지)
 const BOSS_NAMES = ['초원의 수호자','굽이길 파수꾼','얼음 군주','용암 거인','사막의 폭군','숲의 왕','바람 군단장','눈보라 마녀','화산의 군주','해적 선장',
                     '요새 파괴자','안개 괴물','폐허의 기사','수정 거인','천둥 군주','미궁의 지배자','불꽃 사제','별빛 파멸자','어둠의 성주','마왕'];
+let perks = {};                // 이번 판에서 고른 보너스 {id:개수}
+let perkChoices = null;        // 선택 대기 중인 카드 3장 (없으면 null)
+function pk(id) { return perks[id] || 0; }
+function rollPerks() {
+  const pool = PERKS.slice(), out = [];
+  while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+function pickPerk(p) {
+  perks[p.id] = pk(p.id) + 1;
+  if (p.id === 'cash') money += 90;
+  if (p.id === 'heal') baseHp = Math.min(10 + metaBonus('base_hp'), baseHp + 3);
+  for (const s of slots) if (s.tower) applyLevel(s.tower);
+  perkChoices = null;
+}
+function buildCost(key) { return Math.round(TOWER_TYPES[key].cost * (1 - 0.1 * pk('disc'))); }
 let result = null;            // 끝나면 {win, reward, first}
 
 function buildWave(w) {
@@ -45,7 +61,7 @@ function startStage(i) {
   money = st.startMoney + metaBonus('start_money');
   killCount = 0; baseFlash = 0;
   enemies.length = 0; effects.length = 0;
-  selected = -1; result = null;
+  selected = -1; result = null; perks = {}; perkChoices = null;
   wave = 1;
   waveQueue = buildWave(1);
   waveSize = waveQueue.length;
@@ -81,12 +97,16 @@ function applyLevel(tw) {
   const base = TOWER_TYPES[tw.type];
   tw.damage = base.damage * (1 + 0.6 * (tw.level - 1)) * (1 + metaBonus(tw.type + '_dmg'));
   tw.range  = base.range  * (1 + 0.1 * (tw.level - 1)) * (1 + metaBonus(tw.type + '_rng'));
+  tw.damage *= 1 + 0.15 * pk('dmg');
+  tw.range  *= 1 + 0.10 * pk('rng');
+  tw.rate    = base.rate / (1 + 0.12 * pk('rate'));
+  tw.splash  = base.splash * (1 + 0.25 * pk('splash'));
 }
-function upgradeCost(tw) { return Math.round(TOWER_TYPES[tw.type].cost * 0.8 * tw.level); }
+function upgradeCost(tw) { return Math.round(TOWER_TYPES[tw.type].cost * 0.8 * tw.level * (1 - 0.1 * pk('disc'))); }
 function sellValue(tw)   { return Math.round(tw.invested * 0.6); }
 
 function buildTower(idx, key) {
-  const cost = TOWER_TYPES[key].cost;
+  const cost = buildCost(key);
   if (money < cost || slots[idx].tower) return;
   money -= cost;
   const tw = { ...TOWER_TYPES[key], type:key, level:1, invested:cost,
